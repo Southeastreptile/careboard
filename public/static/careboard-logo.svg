@@ -1,0 +1,28 @@
+<svg width="88" height="88" viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SERC Careboard">
+  <!-- Careboard mark: a care clipboard holding a box turtle and today's checklist.
+       Same drawing family as Landkeep and The Little Lot. -->
+  <!-- board -->
+  <rect x="14" y="12" width="60" height="70" rx="4" fill="#F0EDE6" stroke="#4A7C59" stroke-width="2"/>
+  <circle cx="14" cy="12" r="2.2" fill="#4A7C59"/>
+  <circle cx="74" cy="12" r="2.2" fill="#4A7C59"/>
+  <circle cx="74" cy="82" r="2.2" fill="#4A7C59"/>
+  <circle cx="14" cy="82" r="2.2" fill="#4A7C59"/>
+  <!-- clip -->
+  <rect x="32" y="6" width="24" height="12" rx="3" fill="#C47D2A" stroke="#4A7C59" stroke-width="1.5"/>
+  <circle cx="44" cy="10.5" r="2" fill="#F0EDE6"/>
+  <!-- turtle: legs and tail first so the shell sits over them -->
+  <rect x="26" y="43" width="7" height="7" rx="2.5" fill="#6B9E78" stroke="#4A7C59" stroke-width="1.5"/>
+  <rect x="46" y="43" width="7" height="7" rx="2.5" fill="#6B9E78" stroke="#4A7C59" stroke-width="1.5"/>
+  <path d="M22 43 L17 46 L22 46 Z" fill="#6B9E78" stroke="#4A7C59" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M57 41.5 C60 39.5 63 37.5 66 38.5 C69 39.5 69 44 66 45 C63 46 60 46 57.5 46 Z" fill="#6B9E78" stroke="#4A7C59" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle cx="65" cy="41.3" r="1.1" fill="#1C2B1E"/>
+  <!-- shell with scutes -->
+  <path d="M21 46 C21 32 30 25 39.5 25 C49 25 58 32 58 46 Z" fill="#6B9E78" stroke="#4A7C59" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M33.5 46 L31.5 37 L39.5 31 L47.5 37 L45.5 46 M31.5 37 L23.5 40.5 M47.5 37 L55.5 40.5 M39.5 31 L39.5 26" stroke="#EAF2EC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <line x1="20" y1="46" x2="59" y2="46" stroke="#4A7C59" stroke-width="2" stroke-linecap="round"/>
+  <!-- checklist -->
+  <path d="M22 59 L25 62 L30.5 56" stroke="#4A7C59" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="35" y1="59.5" x2="64" y2="59.5" stroke="#C8B89A" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="26" cy="71" r="3.2" stroke="#4A7C59" stroke-width="1.8"/>
+  <line x1="35" y1="71" x2="57" y2="71" stroke="#C8B89A" stroke-width="2" stroke-linecap="round"/>
+</svg>

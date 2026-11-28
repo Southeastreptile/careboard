@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#F7F4EF">
+<link rel="icon" type="image/svg+xml" href="/static/careboard-logo.svg">
+<link rel="alternate icon" type="image/png" href="/static/serc-logo.png">
+<title>SERC Careboard · Active animal care</title>
+<link rel="stylesheet" href="/static/styles.css">
+</head><body>
+<div class="shell">
+<aside class="sidebar">
+ <div class="brand"><img class="brand-logo" src="/static/careboard-logo.svg" alt="" width="44" height="44"><div><span class="brand-title">SERC <b>Careboard</b></span><span class="brand-sub">SOUTHEASTERN REPTILE CONSERVATION</span></div></div>
+ <div class="nav-label">WORKSPACE</div>
+ <nav aria-label="Main navigation" id="nav">
+  <button class="nav-item selected" data-page="dashboard"><span>▦</span> Today <span class="nav-count" id="nav-due"></span></button>
+  <button class="nav-item" data-page="insights"><span>✦</span> Care insights</button>
+  <button class="nav-item" data-page="animals"><span>◇</span> Animals</button>
+  <button class="nav-item" data-page="imports"><span>↥</span> Bulk import</button>
+  <button class="nav-item" data-page="tasks"><span>☑</span> Care schedules</button>
+  <button class="nav-item" data-page="history"><span>≡</span> Care history</button>
+  <button class="nav-item" data-page="transcript"><span>♫</span> Record / transcript</button>
+ </nav>
+ <div class="sidebar-bottom"><div class="status-dot"></div><b>SERC Careboard</b><p>Shared active-care data. WRMD remains the permanent record.</p><button class="aside-link" data-page="settings">Settings & exports ↗</button></div>
+</aside>
+<div class="app-shell">
+ <header class="topbar"><div><span class="top-location">ACTIVE CARE <span class="slash">/</span> <span id="crumb">TODAY</span></span></div><div class="topright"><span id="topdate" class="top-date"></span><span class="avatar" aria-hidden="true">S</span></div></header>
+ <main id="main" class="main" tabindex="-1"></main>
+</div>
+</div>
+<div id="modal-root" class="modal-root" aria-live="polite"></div><div id="toasts" class="toasts" aria-live="polite"></div>
+<script type="module" src="/static/app.js"></script>
+</body></html>

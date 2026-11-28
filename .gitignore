@@ -1,0 +1,21 @@
+node_modules/
+
+# Secrets: local API keys (production keys live in Cloudflare as Worker secrets)
+.dev.vars
+.env
+.env.*
+
+# Private patient data: production database dumps, closing PDFs, code snapshots
+.careboard-backups/
+
+# Real SERC rosters and the tests that check them (fictional copies live in example/)
+private/
+tests/private/
+
+# Wrangler local database, account cache and temp files
+.wrangler/
+
+# Generated output and OS clutter
+test-results.txt
+*.log
+.DS_Store
