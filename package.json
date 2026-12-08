@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "setup": "node scripts/setup-private.mjs",
-    "dev": "npm run setup && wrangler dev",
-    "deploy": "npm run setup && wrangler deploy",
+    "dev": "npm run setup && wrangler dev -c private/wrangler.toml",
+    "deploy": "npm run setup && wrangler deploy -c private/wrangler.toml",
     "pretest": "node scripts/setup-private.mjs",
     "test": "node --test \"tests/**/*.test.js\""
   },

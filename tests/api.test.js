@@ -24,4 +24,5 @@ test('unknown record fields and bypass host blocked',async()=>{
  const {request}=setup();
  let res=await request('/api/animals','POST',{name:'Turtle',species:'Box',collection_location:'Sensitive'});assert.equal(res.status,422);
  const other=await worker.fetch(new Request('https://careboard.example.workers.dev/api/animals'),{DB:{}});assert.equal(other.status,404);
+ const unset=await worker.fetch(new Request('https://careboard.example.org/api/animals'),{DB:{}});assert.equal(unset.status,404,'fails closed without ALLOWED_HOST');
 });

@@ -1,0 +1,32 @@
+# FICTIONAL example deployment config. `npm run setup` copies it to
+# private/wrangler.toml (git-ignored) when missing. Put the real Worker name,
+# hostname and D1 database ID only in private/wrangler.toml: this repo is public.
+name = "careboard"
+main = "../src/index.js"
+compatibility_date = "2026-10-24"
+workers_dev = false
+preview_urls = false
+
+[vars]
+# The only hostname the Worker answers on (besides localhost). Required.
+ALLOWED_HOST = "careboard.example.org"
+
+[[routes]]
+pattern = "careboard.example.org"
+custom_domain = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "careboard-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "../migrations"
+
+[assets]
+directory = "../public"
+binding = "ASSETS"
+run_worker_first = true
+
+# On-demand, read-only care report reviews.
+[ai]
+binding = "AI"
+remote = true

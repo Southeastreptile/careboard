@@ -10,8 +10,10 @@ Daily active-care board for SERC's rehab animals. WRMD is the permanent record; 
 - **People approve, the app proposes.** AI and transcript parsing only create *proposals*; writes happen in `/api/proposals/apply` after a person ticks them. Never let a model change records, doses or schedules directly.
 - **Reminders never move backwards** and never advance twice for the same report (see `advanceSoakStatement` / `advanceTreatmentStatement`). Missed, refused, planned or uncertain treatments never advance a reminder.
 - **Production is real patient data.** Never run `--remote` D1 commands or `wrangler deploy` without Linda asking. Tests and browser smoke scripts refuse non-localhost URLs; keep it that way. Use fictional animals locally.
-- **Secrets** (`ELEVENLABS_API_KEY`, `GRANOLA_API_KEY`) live in Worker secrets and the git-ignored `.dev.vars`. Never put them in code, logs, error messages or chat.
+- **Secrets** (`ELEVENLABS_API_KEY`, `GRANOLA_API_KEY`) live in Worker secrets and the git-ignored `private/.dev.vars`. Never put them in code, logs, error messages or chat.
 - `.careboard-backups/` holds production dumps: never read them into outputs or commit them.
+- **Never reveal where Careboard is hosted.** No hostnames, Worker names, D1 database names or IDs, account or zone IDs, deployment version IDs, or Access team names in tracked files (code, tests, docs, comments, commit messages). They live only in git-ignored `private/wrangler.toml`; code reads the hostname from `env.ALLOWED_HOST`. Tests use `careboard.example.org`. Before committing: `git diff --cached | grep -niE 'careboard\.southeastreptile|cardbard|workers\.dev|cloudflareaccess|[0-9a-f]{8}-[0-9a-f]{4}-'` must print nothing.
+- Wrangler commands always take `-c private/wrangler.toml`; there is no root `wrangler.toml`.
 - **This repository is public.** Real rosters live in git-ignored `private/` (fictional copies in `example/`); tests that use real names or place names go in git-ignored `tests/private/`. Never put real patient data, place names, document links or contact details in tracked files.
 
 ## Code map

@@ -4,8 +4,6 @@
 
 The daily care board for animals in rehabilitation at [Southeastern Reptile Conservation](https://southeastreptile.org) (SERC), a licensed turtle, reptile and amphibian rescue serving Hampton Roads and Southeastern Virginia.
 
-Live at `careboard.example.org` (SERC volunteers only).
-
 ## What it's for
 
 SERC keeps each patient's permanent medical record in [WRMD](https://www.wrmd.org) (Wild Rehabilitation Medical Database). WRMD is the record of truth. It isn't built for the day-to-day running of a room full of turtles: who needs a soak today, who is on antibiotics and when the next dose is due, who stopped eating.
@@ -39,7 +37,7 @@ Careboard fills that gap. It's a shared working board for the animals in care **
 |---|---|
 | Hosting and API | [Cloudflare Workers](https://developers.cloudflare.com/workers/), with the API in `src/` and static files in `public/` |
 | Database | [Cloudflare D1](https://developers.cloudflare.com/d1/) (SQLite), with SQL migrations in `migrations/` |
-| Sign-in | [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/policies/access/) in front of the whole domain |
+| Sign-in | Access policy in front of the deployment (not in this repo) |
 | Frontend | Plain HTML, CSS and JavaScript modules, with no framework and no build step |
 | Transcription | [ElevenLabs Scribe](https://elevenlabs.io/docs/api-reference/speech-to-text/convert), with Cloudflare Workers AI Whisper as a fallback |
 | Walkthrough import | [Granola API](https://docs.granola.ai/introduction) (needs a Granola Business or Enterprise plan) |
@@ -61,18 +59,18 @@ npm test
 **Run it locally** with a throwaway database and fictional animals only:
 
 ```bash
-npx wrangler d1 migrations apply careboard-db --local
-npx wrangler dev --local --ip 127.0.0.1 --port 8797
+npx wrangler d1 migrations apply DB --local -c private/wrangler.toml
+npx wrangler dev -c private/wrangler.toml --local --ip 127.0.0.1 --port 8797
 ```
 
-For local transcription or Granola, put keys in `.dev.vars` (one `NAME=value` per line, git-ignored): `ELEVENLABS_API_KEY`, `GRANOLA_API_KEY`. Without `--local`, the AI features call the real Cloudflare service and are billed.
+For local transcription or Granola, put keys in `private/.dev.vars` (next to the Wrangler config; one `NAME=value` per line, git-ignored): `ELEVENLABS_API_KEY`, `GRANOLA_API_KEY`. Without `--local`, the AI features call the real Cloudflare service and are billed.
 
 **Deploy to production:**
 
-1. Back up: `npx wrangler d1 export careboard-db --remote --output .careboard-backups/<date>/production-before.sql`.
-2. If there's a new file in `migrations/`, run `npx wrangler d1 migrations apply careboard-db --remote` and check it lists only the new file.
-3. Set any new secrets with `npx wrangler secret put NAME`. Wrangler prompts for the value, so keys never go into files or chat.
-4. `npm test && npm run deploy`. Wrangler must deploy to the `careboard` Worker on `careboard.example.org`. The misspelling in the Worker name is intentional; it's the existing resource.
+1. Back up: `npx wrangler d1 export DB --remote -c private/wrangler.toml --output .careboard-backups/<date>/production-before.sql`.
+2. If there's a new file in `migrations/`, run `npx wrangler d1 migrations apply DB --remote -c private/wrangler.toml` and check it lists only the new file.
+3. Set any new secrets with `npx wrangler secret put NAME -c private/wrangler.toml`. Wrangler prompts for the value, so keys never go into files or chat.
+4. `npm test && npm run deploy`. Deployment settings (Worker name, hostname, database ID) live only in git-ignored `private/wrangler.toml`; `example/wrangler.toml` shows the shape.
 
 Keep `.careboard-backups/` private. It holds production data.
 
