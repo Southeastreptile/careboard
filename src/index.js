@@ -6,6 +6,7 @@ import { MEDICATION, WOUND, PAST_TREATMENT, reportedPart, treatmentNotGiven, tre
 /* SERC Careboard v0.2 — active animal care on Cloudflare Workers + D1.
    Cloudflare Access must protect the custom domain. No origin/release site data. */
 import { closingPdf } from './pdf.js';
+import { caseSummary, summaryPdf, SUMMARY_DAYS } from './summary.js';
 import { handleImport } from './bulk-import.js';
 import { handleInsights } from './care-insights.js';
 import { CARE_LEVELS } from '../public/static/import-data.js';
@@ -179,7 +180,20 @@ async function handleApi(request, env, path, url){const db=env.DB;if(!db)throw e
  if(path==='/api/animals'&&method==='POST'){
  const p=animalPayload(await body(request));const aid=id('SERC'),ts=now();await db.prepare(`INSERT INTO animals (id,name,species,quantity,wrmd_case,intake_date,housing,contact_name,contact_phone,notes,verified,legacy_care_notes,created_at,updated_at,classification,record_type,care_level) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(aid,p.name,p.species,p.quantity,p.wrmd_case,p.intake_date,p.housing,p.contact_name,p.contact_phone,p.notes,p.verified,'',ts,ts,p.classification,p.record_type,p.care_level).run();return json(await exists(db,'animals',aid),201);
  }
- let match=path.match(/^\/api\/animals\/([^/]+)$/);
+ let match=path.match(/^\/api\/animals\/([^/]+)\/vet$/);
+ // Vet follow-up: flag, mark contacted, or clear. Each step is written to care history.
+ if(match&&method==='POST'){
+ const a=await exists(db,'animals',match[1]),data=requireObject(await body(request));exactKeys(data,['action','reason','recorded_by']);
+ const action=oneOf(data.action,'action',['flag','contacted','clear']),recordedBy=str(data.recorded_by,'recorded_by',{max:120,def:'Care team'}),ts=now(),day=today();
+ let reason=str(data.reason,'reason',{max:500,def:a.vet_reason||''});
+ if(action==='flag'&&!reason)throw error(422,'Say briefly why the vet is needed.');
+ if(action==='contacted'&&!a.vet_status)throw error(409,a.name+' is not flagged for the vet.');
+ const set=action==='flag'?['needed',reason,a.vet_status?a.vet_flagged_on||day:day,'']:action==='contacted'?['contacted',reason,a.vet_flagged_on||day,day]:['','','',''];
+ const detail=action==='flag'?'Flagged for vet: '+reason:action==='contacted'?'Vet contacted'+(reason?' about: '+reason:''):'Vet follow-up closed'+(a.vet_reason?' ('+a.vet_reason+')':'');
+ await db.batch([db.prepare('UPDATE animals SET vet_status=?,vet_reason=?,vet_flagged_on=?,vet_contacted_on=?,updated_at=? WHERE id=?').bind(...set,ts,a.id),db.prepare('INSERT INTO events (id,animal_id,task_id,category,detail,recorded_by,source,occurred_at,created_at) VALUES (?,?,?,?,?,?,?,?,?)').bind(id('EVT'),a.id,null,'Health observation',str(detail,'detail',{max:3000}),recordedBy,'manual',ts,ts)]);
+ return json(await exists(db,'animals',a.id));
+ }
+ match=path.match(/^\/api\/animals\/([^/]+)$/);
  if(match&&method==='PATCH'){
  const aid=match[1];await exists(db,'animals',aid);const p=animalPayload(await body(request),true);p.updated_at=now();const cols=Object.keys(p);await db.prepare('UPDATE animals SET '+cols.map(k=>k+'=?').join(',')+' WHERE id=?').bind(...cols.map(k=>p[k]),aid).run();return json(await exists(db,'animals',aid));
  }
@@ -204,6 +218,14 @@ async function handleApi(request, env, path, url){const db=env.DB;if(!db)throw e
  let next=t.interval_days?plusDays(today(),t.interval_days):null;const ts=now();if(next&&t.ends_on&&next>t.ends_on)next=null;const eventCategory=EVENTS.includes(t.category)?t.category:'Other';
  await db.batch([db.prepare('INSERT INTO events (id,animal_id,task_id,category,detail,recorded_by,source,occurred_at,created_at) VALUES (?,?,?,?,?,?,?,?,?)').bind(id('EVT'),t.animal_id,t.id,eventCategory,str(t.title+': '+note,'detail',{max:3000}),recordedBy,source,ts,ts),db.prepare('UPDATE tasks SET next_due=?,active=?,updated_at=? WHERE id=?').bind(next||t.next_due,next?1:0,ts,t.id)]);
  return json({ok:true,next_due:next,course_finished:Boolean(t.interval_days&&!next)});
+ }
+ if((path==='/api/summaries/red-yellow'||path==='/api/summaries/red-yellow.pdf')&&method==='GET'){
+ const days=SUMMARY_DAYS.includes(Number(url.searchParams.get('days')))?Number(url.searchParams.get('days')):14,since=plusDays(today(),-(days-1));
+ const animals=await all(db,"SELECT * FROM animals WHERE care_level IN ('Red','Yellow')"),ids=new Set(animals.map(a=>a.id));
+ const tasks=(await all(db,'SELECT * FROM tasks WHERE active=1')).filter(t=>ids.has(t.animal_id)),events=(await all(db,'SELECT * FROM events WHERE occurred_at>=? ORDER BY occurred_at DESC',plusDays(since,-1))).filter(e=>ids.has(e.animal_id));
+ const summary=caseSummary({animals,tasks,events,today:today(),days,plusDays});
+ if(path.endsWith('.pdf'))return new Response(summaryPdf(summary),{headers:{'content-type':'application/pdf','content-disposition':`attachment; filename="SERC_Red_Yellow_Cases_${summary.today}.pdf"`,'cache-control':'no-store'}});
+ return json(summary);
  }
  if(path==='/api/dashboard'&&method==='GET'){
  const animals=await all(db,'SELECT id,name,species,quantity,record_type,verified FROM animals ORDER BY name COLLATE NOCASE');const due=await all(db,'SELECT t.*,a.name animal_name,a.housing FROM tasks t JOIN animals a ON a.id=t.animal_id WHERE t.active=1 AND t.next_due<=? ORDER BY t.next_due,t.title',today());const recent=await all(db,'SELECT e.*,a.name animal_name FROM events e JOIN animals a ON a.id=e.animal_id ORDER BY e.occurred_at DESC LIMIT 9');return json({today:today(),box_turtles:adultBoxTurtles(animals),animals_total:animals.length,verified_total:animals.filter(a=>a.verified).length,unverified_total:animals.filter(a=>!a.verified).length,due_tasks:due,overdue_total:due.filter(t=>t.next_due<today()).length,recent_events:recent});

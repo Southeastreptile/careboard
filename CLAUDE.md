@@ -22,6 +22,7 @@ Daily active-care board for SERC's rehab animals. WRMD is the permanent record; 
 - `src/treatments.js`: treatment detection, frequency and course parsing, reminder advancement.
 - `src/photos.js`: reads note photos with Workers AI vision (Llama 4 Scout, OpenAI-style `image_url` data URI); the browser shrinks photos first (`sources.js`), which also strips GPS metadata.
 - `src/soak-schedules.js`: soak completion and New York care-day logic.
+- `src/summary.js`: Red/Yellow teaching summary (text and PDF via `textPdf` in `pdf.js`). Vet follow-up lives on the animal row (`vet_*` columns) and `POST /api/animals/:id/vet`; the vet's contact details stay in the browser (`public/static/follow-up.js`).
 - `src/care-insights.js`, `src/bulk-import.js`, `src/pdf.js`: insights, CSV/checklist import (prepared rosters come from `private/`), closing PDF.
 - `public/static/app.js`: the single-page UI; `sources.js` (record/photo/Granola/ChatGPT/paste), `recording.js`, `care-insights.js` and `bulk-import.js` are its modules.
 - `migrations/`: numbered D1 migrations. Add a new file; never edit an applied one. Also add it to `tests/helpers.js`.

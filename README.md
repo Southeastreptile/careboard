@@ -18,6 +18,8 @@ Careboard fills that gap. It's a shared working board for the animals in care **
 - **Today view:** how many adult box turtles to feed, what's due or overdue, and which Red and Yellow animals need checking first.
 - **Care schedules:** one-time and repeating tasks such as soaks, feedings and medications, with optional course end dates.
 - **Care history:** a running log of what was done and observed.
+- **Vet follow-up:** flag an animal that needs the vet, with a short reason. It stays at the top of Today until someone closes it, with one-tap Text vet / Email vet buttons (the vet's number and email are saved on each device in Settings, not in Careboard). Flagging, contacting and closing are all written to care history.
+- **Summary for an apprentice:** a teaching summary of every Red and Yellow animal, with current care, vet notes and the last 7, 14 or 30 days of history. Download it as a PDF, share it, copy it, or open it in an email. Finder contact details and caregiver names are left out.
 - **Voice walkthroughs:** record a walk through the rooms, or bring in a transcript from Granola or ChatGPT. Careboard turns it into proposed care entries for a person to approve. Treatments update reminders, and if nobody said when the next dose is due, Careboard asks.
 - **Photos of notes:** photograph handwritten notes or a vet visit sheet. Careboard reads the text, and vet orders such as "Baytril 0.1 ml SQ SID x 10d" become treatment reminders with a last day. Photos are never saved.
 - **Care insights:** a briefing on who needs attention, plus an optional AI read of recent reports, with every point linked to the report it came from.
@@ -88,5 +90,6 @@ Keep `.careboard-backups/` private. It holds production data.
 | Oct 30, 2026 | In-app recording and transcription, soak reminders that advance automatically |
 | Nov 28, 2026 | ElevenLabs transcription, direct Granola import, ChatGPT prompt, treatment reminders with course end dates, new design |
 | Nov 28, 2026 (later) | Photos of notes and vet sheets, adult box turtle feeding count, Careboard logo in the app |
+| Nov 28, 2026 (night) | Vet follow-up flags, Red and Yellow summary for an apprentice |
 
 See [CLAUDE.md](CLAUDE.md) for how the code is organized and the rules for changing it.

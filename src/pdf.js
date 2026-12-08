@@ -34,6 +34,10 @@ export function closingPdf(animal, closing, events) {
   }
   if (!events.length) lines.push('No Careboard care events recorded.');
   lines.push('','WRMD is the permanent record. No collection or release location is stored in Careboard.');
+  return textPdf(lines);
+}
+// Plain text lines to a paged Courier PDF.
+export function textPdf(lines, footer='SERC Careboard') {
   const pageLength=52;
   const pages=[];
   for(let i=0;i<lines.length;i+=pageLength) pages.push(lines.slice(i,i+pageLength));
@@ -47,7 +51,7 @@ export function closingPdf(animal, closing, events) {
   for(let index=0; index<pages.length; index++){
     const content=['BT','/F1 9 Tf','46 748 Td','12 TL'];
     for(const text of pages[index]) content.push(`(${esc(text)}) Tj`, 'T*');
-    content.push('ET','BT','/F1 8 Tf','46 30 Td',`(SERC Careboard  -  Page ${index+1} of ${pages.length}) Tj`,'ET');
+    content.push('ET','BT','/F1 8 Tf','46 30 Td',`(${esc(footer)}  -  Page ${index+1} of ${pages.length}) Tj`,'ET');
     const stream=content.join('\n')+'\n';
     const streamId=addObject(`<< /Length ${new TextEncoder().encode(stream).length} >>\nstream\n${stream}endstream`);
     const pageId=addObject(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 ${fontId} 0 R >> >> /Contents ${streamId} 0 R >>`);
@@ -63,3 +67,4 @@ export function closingPdf(animal, closing, events) {
   pdf+=`trailer\n<< /Size ${objects.length+1} /Root ${catalogId} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
   return new TextEncoder().encode(pdf);
 }
+export { wrap };

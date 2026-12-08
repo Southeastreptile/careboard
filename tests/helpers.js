@@ -8,6 +8,7 @@ export function setup(){
  sqlite.exec(readFileSync(new URL('../migrations/0003_care_levels.sql',import.meta.url),'utf8'));
  sqlite.exec(readFileSync(new URL('../migrations/0004_care_insights.sql',import.meta.url),'utf8'));
  sqlite.exec(readFileSync(new URL('../migrations/0005_treatment_courses.sql',import.meta.url),'utf8'));
+ sqlite.exec(readFileSync(new URL('../migrations/0006_vet_follow_up.sql',import.meta.url),'utf8'));
  const wrap=(stmt,args=[])=>({
    bind(...params){return wrap(stmt,params)},
    async all(){return {results:stmt.all(...args)}},
