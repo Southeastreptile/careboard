@@ -16,7 +16,7 @@ export function setup(){
    async run(){return {success:true,meta:stmt.run(...args)}}
  });
  const DB={prepare:(sql)=>wrap(sqlite.prepare(sql)),async batch(stmts){sqlite.exec('BEGIN');try{const result=[];for (const st of stmts)result.push(await st.run());sqlite.exec('COMMIT');return result;}catch(e){sqlite.exec('ROLLBACK');throw e;}}};
- const env={DB,ASSETS:{fetch:async()=>new Response('<h1>Careboard</h1>',{headers:{'content-type':'text/html'}})}};
+ const env={ALLOWED_HOST:'careboard.example.org',DB,ASSETS:{fetch:async()=>new Response('<h1>Careboard</h1>',{headers:{'content-type':'text/html'}})}};
  async function request(path,method='GET',payload){const response=await worker.fetch(new Request('https://careboard.example.org'+path,{method,headers:payload?{'content-type':'application/json','origin':'https://careboard.example.org'}:{},body:payload?JSON.stringify(payload):undefined}),env);return response;}
  return {request,sqlite,env};
 }

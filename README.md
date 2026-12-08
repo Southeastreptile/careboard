@@ -4,8 +4,6 @@
 
 The daily care board for animals in rehabilitation at [Southeastern Reptile Conservation](https://southeastreptile.org) (SERC), a licensed turtle, reptile and amphibian rescue serving Hampton Roads and Southeastern Virginia.
 
-Live at `careboard.example.org` (SERC volunteers only).
-
 ## What it's for
 
 SERC keeps each patient's permanent medical record in [WRMD](https://www.wrmd.org) (Wild Rehabilitation Medical Database). WRMD is the record of truth. It isn't built for the day-to-day running of a room full of turtles: who needs a soak today, who is on antibiotics and when the next dose is due, who stopped eating.
@@ -20,7 +18,7 @@ Careboard fills that gap. It's a shared working board for the animals in care **
 - **Care history:** a running log of what was done and observed.
 - **Vet follow-up:** flag an animal that needs the vet, with a short reason. It stays at the top of Today until someone closes it, with one-tap Text vet / Email vet buttons (the vet's number and email are saved on each device in Settings, not in Careboard). Flagging, contacting and closing are all written to care history.
 - **Summary for an apprentice:** a teaching summary of every Red and Yellow animal, with current care, vet notes and the last 7, 14 or 30 days of history. Download it as a PDF, share it, copy it, or open it in an email. Finder contact details and caregiver names are left out.
-- **Voice walkthroughs:** record a walk through the rooms, or bring in a transcript from Granola or ChatGPT. Careboard turns it into proposed care entries for a person to approve. Treatments update reminders, and if nobody said when the next dose is due, Careboard asks.
+- **Voice walkthroughs:** record a walk through the rooms, or bring in a transcript from a meeting-notes app. Careboard turns it into proposed care entries for a person to approve. Treatments update reminders, and if nobody said when the next dose is due, Careboard asks.
 - **Photos of notes:** photograph handwritten notes or a vet visit sheet. Careboard reads the text, and vet orders such as "Baytril 0.1 ml SQ SID x 10d" become treatment reminders with a last day. Photos are never saved.
 - **Care insights:** a briefing on who needs attention, plus an optional AI read of recent reports, with every point linked to the report it came from.
 - **Bulk import:** add roster animals from CSV or a prepared checklist, with a preview and duplicate checks.
@@ -33,63 +31,31 @@ Careboard fills that gap. It's a shared working board for the animals in care **
 - **Audio, photos and transcripts are never stored.** Only the care entries a person approves are saved.
 - **The AI never changes records.** It only proposes or explains, and a person approves every change.
 
-## Tech
+## Develop
 
-| Part | What it uses |
-|---|---|
-| Hosting and API | [Cloudflare Workers](https://developers.cloudflare.com/workers/), with the API in `src/` and static files in `public/` |
-| Database | [Cloudflare D1](https://developers.cloudflare.com/d1/) (SQLite), with SQL migrations in `migrations/` |
-| Sign-in | [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/policies/access/) in front of the whole domain |
-| Frontend | Plain HTML, CSS and JavaScript modules, with no framework and no build step |
-| Transcription | [ElevenLabs Scribe](https://elevenlabs.io/docs/api-reference/speech-to-text/convert), with Cloudflare Workers AI Whisper as a fallback |
-| Walkthrough import | [Granola API](https://docs.granola.ai/introduction) (needs a Granola Business or Enterprise plan) |
-| Care insights | Cloudflare Workers AI (Llama 3.3 70B) |
-| Reading photos | Cloudflare Workers AI (Llama 4 Scout) |
-| Tests | Node's built-in test runner, with an in-memory SQLite stand-in for D1 |
-
-## Set up
-
-You need Node.js 22+ and access to SERC's Cloudflare account.
+You need Node.js 22+.
 
 ```bash
 npm install
 npm test
+npm run dev
 ```
 
-`npm test` (and `npm run dev` / `npm run deploy`) first runs `npm run setup`. That creates a `private/` folder from the fictional rosters in `example/` if you don't have one. SERC's real prepared rosters, and the tests that check them, live in `private/` and `tests/private/`. Both are git-ignored because this repository is public. Never commit them.
+The first run creates a git-ignored `private/` folder from the fictional examples in `example/`. Real rosters, deployment settings and keys live only there; never commit them. Use fictional animals locally.
 
-**Run it locally** with a throwaway database and fictional animals only:
+## Deploy
 
-```bash
-npx wrangler d1 migrations apply careboard-db --local
-npx wrangler dev --local --ip 127.0.0.1 --port 8797
-```
+1. Back up the database: `npm run db:backup`.
+2. Apply any new migrations: `npm run db:migrate:prod`.
+3. Set any new secrets: `npm run secret -- NAME`.
+4. `npm test && npm run deploy`.
 
-For local transcription or Granola, put keys in `.dev.vars` (one `NAME=value` per line, git-ignored): `ELEVENLABS_API_KEY`, `GRANOLA_API_KEY`. Without `--local`, the AI features call the real Cloudflare service and are billed.
-
-**Deploy to production:**
-
-1. Back up: `npx wrangler d1 export careboard-db --remote --output .careboard-backups/<date>/production-before.sql`.
-2. If there's a new file in `migrations/`, run `npx wrangler d1 migrations apply careboard-db --remote` and check it lists only the new file.
-3. Set any new secrets with `npx wrangler secret put NAME`. Wrangler prompts for the value, so keys never go into files or chat.
-4. `npm test && npm run deploy`. Wrangler must deploy to the `careboard` Worker on `careboard.example.org`. The misspelling in the Worker name is intentional; it's the existing resource.
-
-Keep `.careboard-backups/` private. It holds production data.
+Backups hold production data and stay out of the repo.
 
 ## What's next
 
 - **WRMD integration.** This is the big one. Once WRMD offers a working read/write API, Careboard should pull the roster from WRMD instead of keeping its own, and write approved care entries and closing summaries back. That removes double entry and the manual close-out step.
-- Better handwriting reading, by optionally adding Claude as the photo reader.
+- Better handwriting reading.
 - Caregiver roles, and automatic checks that backups restore.
-
-## History
-
-| Date | Release |
-|---|---|
-| Oct 27, 2026 | First production roster (80 records, 121 animals), care levels, bulk import, care insights |
-| Oct 30, 2026 | In-app recording and transcription, soak reminders that advance automatically |
-| Nov 28, 2026 | ElevenLabs transcription, direct Granola import, ChatGPT prompt, treatment reminders with course end dates, new design |
-| Nov 28, 2026 (later) | Photos of notes and vet sheets, adult box turtle feeding count, Careboard logo in the app |
-| Nov 28, 2026 (night) | Vet follow-up flags, Red and Yellow summary for an apprentice |
 
 See [CLAUDE.md](CLAUDE.md) for how the code is organized and the rules for changing it.

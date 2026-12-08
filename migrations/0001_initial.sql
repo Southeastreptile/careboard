@@ -1,5 +1,5 @@
 -- SERC Careboard D1 schema v0.2. No collection or release location fields.
--- Apply once to the Cloudflare D1 database named careboard-db.
+-- Apply once to the Cloudflare D1 database named serc-careboard-db.
 CREATE TABLE IF NOT EXISTS animals (
  id TEXT PRIMARY KEY,
  name TEXT NOT NULL,

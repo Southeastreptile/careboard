@@ -11,7 +11,6 @@ import { handleImport } from './bulk-import.js';
 import { handleInsights } from './care-insights.js';
 import { CARE_LEVELS } from '../public/static/import-data.js';
 
-const DOMAIN='careboard.example.org';
 const CATEGORIES=['Feeding','Soak','Water / habitat','Cleaning','Weight','Health observation','Medication','Wound care','Other'];
 const EVENTS=[...CATEGORIES,'Medication administered','General observation'];
 const DISPOSITIONS=['Released','Transferred','Deceased','Euthanized','Other'];
@@ -262,8 +261,10 @@ export default {
  async fetch(request,env){
   const url=new URL(request.url);const host=url.hostname;
   // An access policy for this hostname must be configured in Cloudflare Zero Trust.
-  // Disallow other deployed hostnames, including workers.dev aliases.
-  if(host!==DOMAIN&&host!=='localhost'&&host!=='127.0.0.1')return json({detail:'Not found'},404);
+  // Answer only on ALLOWED_HOST (private config) or localhost; fail closed if unset.
+  // Disallows other deployed hostnames, including workers.dev aliases.
+  const allowed=String(env.ALLOWED_HOST||'').toLowerCase();
+  if(!(allowed&&host===allowed)&&host!=='localhost'&&host!=='127.0.0.1')return json({detail:'Not found'},404);
   if(['POST','PATCH','PUT','DELETE'].includes(request.method)){
    const origin=request.headers.get('Origin');if(origin&&new URL(origin).host!==url.host)return json({detail:'Cross-origin write denied'},403);
    if(request.headers.get('Sec-Fetch-Site')==='cross-site')return json({detail:'Cross-site request denied'},403);
