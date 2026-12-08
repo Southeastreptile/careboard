@@ -35,42 +35,45 @@ Careboard fills that gap. It's a shared working board for the animals in care **
 
 | Part | What it uses |
 |---|---|
-| Hosting and API | [Cloudflare Workers](https://developers.cloudflare.com/workers/), with the API in `src/` and static files in `public/` |
-| Database | [Cloudflare D1](https://developers.cloudflare.com/d1/) (SQLite), with SQL migrations in `migrations/` |
-| Sign-in | Access policy in front of the deployment (not in this repo) |
+| API | A serverless JavaScript worker in `src/` that also serves the static files in `public/` |
+| Database | SQLite, with numbered SQL migrations in `migrations/` |
+| Sign-in | An access policy in front of the deployment (configured outside this repo) |
 | Frontend | Plain HTML, CSS and JavaScript modules, with no framework and no build step |
-| Transcription | [ElevenLabs Scribe](https://elevenlabs.io/docs/api-reference/speech-to-text/convert), with Cloudflare Workers AI Whisper as a fallback |
+| Transcription | [ElevenLabs Scribe](https://elevenlabs.io/docs/api-reference/speech-to-text/convert), with a Whisper model as a fallback |
 | Walkthrough import | [Granola API](https://docs.granola.ai/introduction) (needs a Granola Business or Enterprise plan) |
-| Care insights | Cloudflare Workers AI (Llama 3.3 70B) |
-| Reading photos | Cloudflare Workers AI (Llama 4 Scout) |
-| Tests | Node's built-in test runner, with an in-memory SQLite stand-in for D1 |
+| Care insights | Llama 3.3 70B |
+| Reading photos | Llama 4 Scout (vision) |
+| Tests | Node's built-in test runner, with an in-memory SQLite stand-in for the database |
 
 ## Set up
 
-You need Node.js 22+ and access to SERC's Cloudflare account.
+You need Node.js 22+.
 
 ```bash
 npm install
 npm test
 ```
 
-`npm test` (and `npm run dev` / `npm run deploy`) first runs `npm run setup`. That creates a `private/` folder from the fictional rosters in `example/` if you don't have one. SERC's real prepared rosters, and the tests that check them, live in `private/` and `tests/private/`. Both are git-ignored because this repository is public. Never commit them.
+`npm test`, `npm run dev` and `npm run deploy` first run `npm run setup`. That creates a git-ignored `private/` folder from the fictional files in `example/` if you don't have one:
+
+- Deployment settings (copied from `example/`). The example points at placeholders; put real values only in your private copy.
+- `private/*-roster.js`: prepared rosters. SERC's real rosters, and the tests that check them (`tests/private/`), never get committed.
 
 **Run it locally** with a throwaway database and fictional animals only:
 
 ```bash
-npx wrangler d1 migrations apply DB --local -c private/wrangler.toml
-npx wrangler dev -c private/wrangler.toml --local --ip 127.0.0.1 --port 8797
+npm run db:migrate:local
+npm run dev
 ```
 
-For local transcription or Granola, put keys in `private/.dev.vars` (next to the Wrangler config; one `NAME=value` per line, git-ignored): `ELEVENLABS_API_KEY`, `GRANOLA_API_KEY`. Without `--local`, the AI features call the real Cloudflare service and are billed.
+For local transcription or Granola, put keys in `private/.dev.vars` (one `NAME=value` per line): `ELEVENLABS_API_KEY`, `GRANOLA_API_KEY`. Without them, those features are unavailable locally. AI features that run remotely are billed.
 
 **Deploy to production:**
 
-1. Back up: `npx wrangler d1 export DB --remote -c private/wrangler.toml --output .careboard-backups/<date>/production-before.sql`.
-2. If there's a new file in `migrations/`, run `npx wrangler d1 migrations apply DB --remote -c private/wrangler.toml` and check it lists only the new file.
-3. Set any new secrets with `npx wrangler secret put NAME -c private/wrangler.toml`. Wrangler prompts for the value, so keys never go into files or chat.
-4. `npm test && npm run deploy`. Deployment settings (Worker name, hostname, database ID) live only in git-ignored `private/wrangler.toml`; `example/wrangler.toml` shows the shape.
+1. Back up the database: `npm run db:backup` (writes to git-ignored `.careboard-backups/`).
+2. If there's a new file in `migrations/`, run `npm run db:migrate:prod` and check it lists only the new file.
+3. Set any new secrets with `npm run secret -- NAME`. You're prompted for the value, so keys never go into files or chat.
+4. `npm test && npm run deploy`.
 
 Keep `.careboard-backups/` private. It holds production data.
 

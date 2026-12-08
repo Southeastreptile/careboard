@@ -14,6 +14,7 @@ Daily active-care board for SERC's rehab animals. WRMD is the permanent record; 
 - `.careboard-backups/` holds production dumps: never read them into outputs or commit them.
 - **Never reveal where Careboard is hosted.** No hostnames, Worker names, D1 database names or IDs, account or zone IDs, deployment version IDs, or Access team names in tracked files (code, tests, docs, comments, commit messages). They live only in git-ignored `private/wrangler.toml`; code reads the hostname from `env.ALLOWED_HOST`. Tests use `careboard.example.org`. Before committing: `git diff --cached | grep -niE 'careboard\.southeastreptile|cardbard|workers\.dev|cloudflareaccess|[0-9a-f]{8}-[0-9a-f]{4}-'` must print nothing.
 - Wrangler commands always take `-c private/wrangler.toml`; there is no root `wrangler.toml`.
+- **README stays provider-agnostic.** Never name where Careboard is hosted or the provider's products in README.md. Describe setup and deploy through the npm scripts.
 - **This repository is public.** Real rosters live in git-ignored `private/` (fictional copies in `example/`); tests that use real names or place names go in git-ignored `tests/private/`. Never put real patient data, place names, document links or contact details in tracked files.
 
 ## Code map
