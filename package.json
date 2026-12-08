@@ -12,7 +12,8 @@
     "db:migrate:local": "npm run setup && wrangler d1 migrations apply DB --local -c private/wrangler.toml",
     "db:migrate:prod": "wrangler d1 migrations apply DB --remote -c private/wrangler.toml",
     "db:backup": "node -e \"const d=new Date().toISOString().slice(0,10);require('fs').mkdirSync('.careboard-backups/'+d,{recursive:true});require('child_process').execSync('wrangler d1 export DB --remote -c private/wrangler.toml --output .careboard-backups/'+d+'/production-before.sql',{stdio:'inherit'})\"",
-    "secret": "wrangler secret put -c private/wrangler.toml"
+    "secret": "wrangler secret put -c private/wrangler.toml",
+    "check:leaks": "node scripts/check-leaks.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.102.0"
